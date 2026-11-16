@@ -36,14 +36,3 @@ jobs:
             exit 1
           fi
           echo "✅ Ingestion pipeline triggered successfully in background!"
-
-      - name: Trigger Deduplication Pipeline
-        run: |
-          echo "🧹 Running fuzzy SequenceMatcher deduplication..."
-          RESPONSE=$(curl -s -w "\nHTTP_STATUS:%{http_code}" -X POST "https://jobiq-3vun.onrender.com/api/v1/admin/deduplicate" \
-            -H "Content-Type: application/json" \
-            -H "X-Cron-Secret: ${{ secrets.CRON_SECRET || 'jobiq-cron-secret-key-2026' }}" \
-            --max-time 60)
-            
-          echo "$RESPONSE"
-          echo "✅ Deduplication completed!"
