@@ -119,14 +119,17 @@ def get_application(
     db: Session = Depends(get_db),
 ):
     """Get a single application by ID."""
-    app = db.query(Application).filter(Application.id == application_id).first()
+    app = (
+        db.query(Application)
+        .filter(Application.id == application_id, Application.user_id == current_user.id)
+        .first()
+    )
     if not app:
         raise HTTPException(status_code=404, detail="Application not found")
-    if app.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized to access this application")
     return _application_to_read(app)
 
 
+@router.patch("/{application_id}", response_model=ApplicationRead)
 @router.put("/{application_id}", response_model=ApplicationRead)
 def update_application(
     application_id: int,
@@ -135,11 +138,13 @@ def update_application(
     db: Session = Depends(get_db),
 ):
     """Update an application's status, notes, or other fields."""
-    app = db.query(Application).filter(Application.id == application_id).first()
+    app = (
+        db.query(Application)
+        .filter(Application.id == application_id, Application.user_id == current_user.id)
+        .first()
+    )
     if not app:
         raise HTTPException(status_code=404, detail="Application not found")
-    if app.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized to update this application")
 
     update_data = payload.model_dump(exclude_unset=True)
 
@@ -167,11 +172,13 @@ def delete_application(
     db: Session = Depends(get_db),
 ):
     """Delete an application."""
-    app = db.query(Application).filter(Application.id == application_id).first()
+    app = (
+        db.query(Application)
+        .filter(Application.id == application_id, Application.user_id == current_user.id)
+        .first()
+    )
     if not app:
         raise HTTPException(status_code=404, detail="Application not found")
-    if app.user_id != current_user.id:
-        raise HTTPException(status_code=403, detail="Not authorized to delete this application")
 
     db.delete(app)
     db.commit()

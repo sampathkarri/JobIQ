@@ -16,7 +16,11 @@ from app.schemas.opportunity import (
     OpportunityRead,
 )
 from app.services.opportunity_ingestion import ingest_opportunities
-from app.utils.dependencies import get_current_active_user, get_current_user_optional
+from app.utils.dependencies import (
+    get_current_active_user,
+    get_current_admin_user,
+    get_current_user_optional,
+)
 
 router = APIRouter(prefix="/opportunities", tags=["opportunities"])
 
@@ -176,8 +180,12 @@ def get_opportunity_details(
 
 
 @router.post("/", response_model=OpportunityRead, status_code=status.HTTP_201_CREATED)
-def create_opportunity(payload: OpportunityCreate, db: Session = Depends(get_db)):
-    """Create a new opportunity."""
+def create_opportunity(
+    payload: OpportunityCreate,
+    current_admin: User = Depends(get_current_admin_user),
+    db: Session = Depends(get_db),
+):
+    """Create a new opportunity (admin only)."""
     row = Opportunity(
         type=payload.type,
         title=payload.title,

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 from typing import Optional
 from fastapi import Depends, Header, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
@@ -86,12 +87,24 @@ def get_current_admin_user(
 
 def verify_admin_or_cron(
     x_cron_secret: Optional[str] = Header(None, alias="X-Cron-Secret"),
+    authorization: Optional[str] = Header(None, alias="Authorization"),
     token: Optional[str] = Depends(oauth2_scheme),
     db: Session = Depends(get_db),
 ) -> bool:
     """Authorize either an authenticated Admin user or an authorized Cron/GitHub Actions trigger."""
     settings = get_settings()
-    if x_cron_secret and x_cron_secret == settings.cron_secret:
+    cron_secret = settings.cron_secret
+
+    if x_cron_secret is not None:
+        if cron_secret and hmac.compare_digest(x_cron_secret, cron_secret):
+            return True
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid cron secret",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if authorization and cron_secret and hmac.compare_digest(authorization, f"Bearer {cron_secret}"):
         return True
 
     if not token:

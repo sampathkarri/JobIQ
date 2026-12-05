@@ -13,10 +13,7 @@ class Settings(BaseSettings):
     database_url: str = "postgresql+psycopg2://postgres:password@localhost:5432/jobiq"
 
     cors_origins: list[str] = [
-        "http://localhost:5173",
-        "http://localhost:5174",
         "https://job-iq-six.vercel.app",
-        "*"
     ]
 
     jwt_secret_key: str = "jobiq-dev-secret-key-change-in-production"

@@ -16,14 +16,17 @@ def create_app() -> FastAPI:
         description="JobIQ - Automated Career Opportunities Aggregation & Pipeline Tracking Platform API",
     )
 
-    origins = [
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:5174",
-        "https://job-iq-six.vercel.app",
-        "*",
-    ]
+    origins = (
+        ["https://job-iq-six.vercel.app"]
+        if settings.app_env == "production"
+        else [
+            "http://localhost:5173",
+            "http://localhost:5174",
+            "http://127.0.0.1:5173",
+            "http://127.0.0.1:5174",
+            "https://job-iq-six.vercel.app",
+        ]
+    )
 
     app.add_middleware(
         CORSMiddleware,
